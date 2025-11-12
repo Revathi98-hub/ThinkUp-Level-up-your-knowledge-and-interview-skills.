@@ -1,0 +1,1190 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+
+// =================================================================
+// 1. MODELS
+// =================================================================
+
+// The structure for a single news article
+class NewsArticle {
+  final String title;
+  final String description;
+  final String imageUrl;
+  final String source;
+  final String category;
+
+  NewsArticle({
+    required this.title,
+    required this.description,
+    required this.imageUrl,
+    required this.source,
+    required this.category,
+  });
+}
+
+// The structure for a single practice question
+class PracticeQuestion {
+  final int id;
+  final String topic;
+  final String questionText;
+  final int difficulty; // 1 (Easy) to 3 (Hard)
+
+  PracticeQuestion({
+    required this.id,
+    required this.topic,
+    required this.questionText,
+    required this.difficulty,
+  });
+}
+
+// =================================================================
+// 2. SERVICES (Mock Data Fetching) - EXPANDED DATA
+// =================================================================
+
+class NewsService {
+  // EXPANDED MOCK ARTICLES (20+ articles with varied topics and image IDs)
+  static final List<NewsArticle> _mockArticles = [
+    NewsArticle(
+      title: 'Global Tech Summit Concludes with AI Breakthroughs',
+      description: 'Experts predict massive shifts in robotics and large language models within the next year, pushing boundaries of innovation.',
+      imageUrl: 'https://picsum.photos/id/21/800/600',
+      source: 'Silicon Herald',
+      category: 'Technology',
+    ),
+    NewsArticle(
+      title: 'New Study Reveals Surprising Benefits of Blueberries',
+      description: 'Daily consumption linked to improved cognitive function in adults over 50, showing promising results for brain health.',
+      imageUrl: 'https://picsum.photos/id/160/800/600',
+      source: 'Wellness Weekly',
+      category: 'Health',
+    ),
+    NewsArticle(
+      title: 'Central Bank Announces Unexpected Rate Hike',
+      description: 'The Federal Reserve\'s move aims to cool down inflation, impacting stock market futures and consumer borrowing.',
+      imageUrl: 'https://picsum.photos/id/19/800/600',
+      source: 'The Daily Trader',
+      category: 'Finance',
+    ),
+    NewsArticle(
+      title: 'Explorers Discover Ancient City in Amazon Rainforest',
+      description: 'Archaeologists uncover a vast network of ruins, shedding new light on pre-Columbian civilizations and their complex societies.',
+      imageUrl: 'https://picsum.photos/id/30/800/600',
+      source: 'Global Explorer',
+      category: 'World',
+    ),
+    NewsArticle(
+      title: 'Underdog Team Wins Championship in Thrilling Overtime',
+      description: 'Fans celebrate late into the night as the underdog team clinches the title in a nail-biting finish.',
+      imageUrl: 'https://picsum.photos/id/1071/800/600',
+      source: 'Sports',
+      category: 'Sports',
+    ),
+    NewsArticle(
+      title: 'Quantum Computing Hits New Milestone in Superconductivity',
+      description: 'Researchers achieve sustained entanglement across multiple distant qubits in a major scientific leap forward.',
+      imageUrl: 'https://picsum.photos/id/60/800/600',
+      source: 'Tech Insider',
+      category: 'Science',
+    ),
+    NewsArticle(
+      title: 'Mars Rover Finds Subsurface Ice Deposits, Key for Future Missions',
+      description: 'The discovery confirms liquid water resources, fueling excitement for future manned missions to the red planet.',
+      imageUrl: 'https://picsum.photos/id/1014/800/600',
+      source: 'Astro Review',
+      category: 'Science',
+    ),
+    NewsArticle(
+      title: 'Electric Vehicles Dominate New Car Sales Reports',
+      description: 'Government incentives and falling battery costs lead to a historic surge in EV adoption across continents.',
+      imageUrl: 'https://picsum.photos/id/1025/800/600',
+      source: 'Auto Industry Update',
+      category: 'Technology',
+    ),
+    NewsArticle(
+      title: 'Mediterranean Diet Linked to Lower Risk of Dementia',
+      description: 'Long-term observational study suggests the diet\'s emphasis on healthy fats and vegetables protects brain health.',
+      imageUrl: 'https://picsum.photos/id/175/800/600',
+      source: 'Health Today',
+      category: 'Health',
+    ),
+    NewsArticle(
+      title: 'Stock Market Rally Continues Amidst Strong Earnings Season',
+      description: 'Major indices post record highs as corporate profits exceed expectations across multiple sectors.',
+      imageUrl: 'https://picsum.photos/id/1036/800/600',
+      source: 'Market Watch',
+      category: 'Finance',
+    ),
+    NewsArticle(
+      title: 'Diplomatic Tensions Rise Over Border Dispute',
+      description: 'Leaders meet to discuss de-escalation strategies following weeks of heightened military presence near the disputed region.',
+      imageUrl: 'https://picsum.photos/id/158/800/600',
+      source: 'World Policy Review',
+      category: 'Politics',
+    ),
+    NewsArticle(
+      title: 'Cricket World Cup Final Sets New Viewer Records',
+      description: 'The final match between rivals drew the largest television audience for any sporting event this year.',
+      imageUrl: 'https://picsum.photos/id/1015/800/600',
+      source: 'Global Sports Hub',
+      category: 'Sports',
+    ),
+    NewsArticle(
+      title: 'Breakthrough in Plastic Recycling Technology Announced',
+      description: 'A new enzyme-based method can break down PET plastics in hours, promising a revolution in waste management.',
+      imageUrl: 'https://picsum.photos/id/171/800/600',
+      source: 'Eco Watch',
+      category: 'Environment',
+    ),
+    NewsArticle(
+      title: 'Michelin Star Chef Opens New Plant-Based Restaurant',
+      description: 'The famed chef shifts focus to sustainable, high-end vegan cuisine, attracting international attention.',
+      imageUrl: 'https://picsum.photos/id/225/800/600',
+      source: 'Food Critic Magazine',
+      category: 'Food',
+    ),
+    NewsArticle(
+      title: 'Cybersecurity Firm Warns of State-Sponsored Malware',
+      description: 'Governments and private corporations urged to update security protocols immediately to prevent data breaches.',
+      imageUrl: 'https://picsum.photos/id/1043/800/600',
+      source: 'Security Wire',
+      category: 'Technology',
+    ),
+    NewsArticle(
+      title: 'Gene Editing Cures Genetic Disorder in Animal Trials',
+      description: 'The CRISPR-based therapy shows 100% success in eliminating symptoms of a rare muscular condition.',
+      imageUrl: 'https://picsum.photos/id/23/800/600',
+      source: 'Bio-Science Journal',
+      category: 'Science',
+    ),
+    NewsArticle(
+      title: 'Hollywood Strike Ends with Landmark Deal on Streaming Royalties',
+      description: 'Actors and studios reach an agreement, allowing production on major films and television series to resume.',
+      imageUrl: 'https://picsum.photos/id/28/800/600',
+      source: 'Entertainment News',
+      category: 'Entertainment',
+    ),
+    NewsArticle(
+      title: 'Local Elections See Record Youth Voter Turnout',
+      description: 'Analysis suggests social media campaigns and key local issues motivated younger citizens to participate in massive numbers.',
+      imageUrl: 'https://picsum.photos/id/10/800/600',
+      source: 'Civic Reporter',
+      category: 'Politics',
+    ),
+    NewsArticle(
+      title: 'Housing Market Shows Signs of Cooling Off After Price Surge',
+      description: 'Inventory levels increase nationwide, leading to a slowdown in price appreciation for the first time in two years.',
+      imageUrl: 'https://picsum.photos/id/1060/800/600',
+      source: 'Real Estate Times',
+      category: 'Finance',
+    ),
+    NewsArticle(
+      title: 'Conservation Efforts Save Endangered Bird Species from Extinction',
+      description: 'The population of the rare tropical bird has doubled due to successful habitat restoration and breeding programs.',
+      imageUrl: 'https://picsum.photos/id/1074/800/600',
+      source: 'Nature Monthly',
+      category: 'Environment',
+    ),
+    NewsArticle(
+      title: 'The Rise of Hyper-Casual Gaming on Mobile Platforms',
+      description: 'Simple mechanics and quick play sessions are driving billions of downloads for the new wave of mobile games.',
+      imageUrl: 'https://picsum.photos/id/139/800/600',
+      source: 'Gaming Today',
+      category: 'Entertainment',
+    ),
+  ];
+
+  final List<String> availableCategories = [
+    'All',
+    'Technology',
+    'Health',
+    'Finance',
+    'World',
+    'Sports',
+    'Science',
+    'Food',
+    'Politics',
+    'Environment',
+    'Entertainment'
+  ];
+
+  // Simulates an asynchronous API call
+  Future<List<NewsArticle>> fetchTopHeadlines() async {
+    await Future.delayed(const Duration(seconds: 1)); // Reduced delay
+    return _mockArticles;
+  }
+}
+
+// Enum for Difficulty Filter for clean state management
+enum DifficultyFilter {
+  all,
+  easy,
+  medium,
+  hard,
+}
+
+class PracticeService {
+  // EXPANDED MOCK QUESTIONS (20+ questions with varied topics and difficulty)
+  static final List<PracticeQuestion> _mockQuestions = [
+    // Easy (1)
+    PracticeQuestion(id: 1, topic: 'Flutter/Dart', questionText: 'What is the purpose of the `BuildContext` object in Flutter and how is it used to locate a Widget?', difficulty: 1),
+    PracticeQuestion(id: 2, topic: 'Python', questionText: 'Explain the difference between a list and a tuple in Python.', difficulty: 1),
+    PracticeQuestion(id: 3, topic: 'Networking', questionText: 'What is the primary function of the Domain Name System (DNS)?', difficulty: 1),
+    PracticeQuestion(id: 4, topic: 'HTML/CSS', questionText: 'What is the CSS Box Model, and what are its four main parts?', difficulty: 1),
+    PracticeQuestion(id: 5, topic: 'Databases', questionText: 'What is a primary key, and why is it essential in a relational database?', difficulty: 1),
+    PracticeQuestion(id: 6, topic: 'Algorithms', questionText: 'What is Big O notation, and what does O(1) complexity represent?', difficulty: 1),
+    PracticeQuestion(id: 7, topic: 'Operating Systems', questionText: 'Briefly define the concept of process scheduling.', difficulty: 1),
+    PracticeQuestion(id: 8, topic: 'Security', questionText: 'What is the difference between encryption and hashing?', difficulty: 1),
+    PracticeQuestion(id: 9, topic: 'Java', questionText: 'Explain the concept of method overloading in Java.', difficulty: 1),
+    PracticeQuestion(id: 10, topic: 'Cloud Computing', questionText: 'What are the three main service models of cloud computing (IaaS, PaaS, SaaS)?', difficulty: 1),
+
+    // Medium (2)
+    PracticeQuestion(id: 11, topic: 'Algorithms', questionText: 'Explain the difference between QuickSort and MergeSort in terms of stability and space complexity.', difficulty: 2),
+    PracticeQuestion(id: 12, topic: 'Databases', questionText: 'Write a SQL query to find the second highest salary from an Employee table using a subquery.', difficulty: 2),
+    PracticeQuestion(id: 13, topic: 'Frontend', questionText: 'How does a Virtual DOM work, and what advantages does it offer over direct DOM manipulation?', difficulty: 2),
+    PracticeQuestion(id: 14, topic: 'Design Patterns', questionText: 'Explain the Factory design pattern and provide a code snippet illustrating its use.', difficulty: 2),
+    PracticeQuestion(id: 15, topic: 'Networking', questionText: 'Describe the function of the ARP protocol and its role in an IP network.', difficulty: 2),
+    PracticeQuestion(id: 16, topic: 'Flutter/Dart', questionText: 'Explain the difference between StatefulWidget and StatelessWidget, and when to use each.', difficulty: 2),
+    PracticeQuestion(id: 17, topic: 'JavaScript', questionText: 'What is event delegation in JavaScript, and why is it considered good practice?', difficulty: 2),
+    PracticeQuestion(id: 18, topic: 'Algorithms', questionText: 'Describe how a Breadth-First Search (BFS) is implemented for a graph.', difficulty: 2),
+
+    // Hard (3)
+    PracticeQuestion(id: 19, topic: 'Networking', questionText: 'Describe the three-way handshake process of the TCP protocol and explain why it is necessary.', difficulty: 3),
+    PracticeQuestion(id: 20, topic: 'Security', questionText: 'What is a Cross-Site Request Forgery (CSRF) attack and list two robust mitigation techniques.', difficulty: 3),
+    PracticeQuestion(id: 21, topic: 'Operating Systems', questionText: 'Define the concept of "thrashing" in the context of memory management and suggest a solution.', difficulty: 3),
+    PracticeQuestion(id: 22, topic: 'Algorithms', questionText: 'Implement a function to find the lowest common ancestor (LCA) of two nodes in a Binary Search Tree (BST).', difficulty: 3),
+    PracticeQuestion(id: 23, topic: 'Databases', questionText: 'Explain the four properties of a database transaction (ACID) and provide real-world examples.', difficulty: 3),
+    PracticeQuestion(id: 24, topic: 'System Design', questionText: 'Design a high-level architecture for a URL shortener service, detailing the key components and scaling considerations.', difficulty: 3),
+  ];
+
+  // Simulates an asynchronous data fetch for questions
+  Future<List<PracticeQuestion>> fetchDefaultQuestions() async {
+    await Future.delayed(const Duration(milliseconds: 700)); // Shorter delay for practice tab
+    return _mockQuestions;
+  }
+
+  // Helper to convert difficulty level to color
+  Color getDifficultyColor(int difficulty) {
+    switch (difficulty) {
+      case 1:
+        return Colors.green.shade700;
+      case 2:
+        return Colors.orange.shade700;
+      case 3:
+        return Colors.red.shade700;
+      default:
+        return Colors.blueGrey;
+    }
+  }
+
+  // Helper to convert difficulty level to text
+  String getDifficultyText(int difficulty) {
+    switch (difficulty) {
+      case 1:
+        return 'Easy';
+      case 2:
+        return 'Medium';
+      case 3:
+        return 'Hard';
+      default:
+        return 'Unknown';
+    }
+  }
+
+  // Helper to convert enum filter to difficulty integer
+  int? difficultyEnumToLevel(DifficultyFilter filter) {
+    switch (filter) {
+      case DifficultyFilter.easy:
+        return 1;
+      case DifficultyFilter.medium:
+        return 2;
+      case DifficultyFilter.hard:
+        return 3;
+      case DifficultyFilter.all:
+      return null; // Represents 'All' difficulties
+    }
+  }
+}
+
+// =================================================================
+// 3. MAIN APPLICATION & NAVIGATION
+// =================================================================
+
+void main() {
+  runApp(const NewsReaderApp());
+}
+
+class NewsReaderApp extends StatelessWidget {
+  const NewsReaderApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Flutter Combined App',
+      theme: ThemeData(
+        // Primary color changed to Indigo for a more colorful look
+        primarySwatch: Colors.indigo,
+        useMaterial3: true,
+        appBarTheme: AppBarTheme(
+          centerTitle: true,
+          backgroundColor: Colors.indigo.shade800, // Deeper indigo
+          foregroundColor: Colors.white,
+          elevation: 8,
+          titleTextStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+        ),
+        scaffoldBackgroundColor: Colors.grey[50], // Very light background
+      ),
+      home: const SplashScreen(), // Start with a Splash Screen
+    );
+  }
+}
+
+// --- SPLASH SCREEN ---
+class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Timer(const Duration(seconds: 2), () { // Reduced timer for faster access
+      // Navigate to the HomePage after 2 seconds
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => const HomePage()),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.indigo[900], // Deep background
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.hub, size: 100, color: Colors.white),
+            const SizedBox(height: 20),
+            Text(
+              'Your Combined Learning Hub',
+              style: TextStyle(
+                fontSize: 26, // Increased size
+                fontWeight: FontWeight.w900,
+                color: Colors.white,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'News & Practice in one place',
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.pinkAccent.shade100,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 30),
+            CircularProgressIndicator(
+              valueColor: AlwaysStoppedAnimation<Color>(Colors.pinkAccent.shade100), // Pink accent loader
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// --- HOME PAGE WITH BOTTOM NAVIGATION BAR ---
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  int _selectedIndex = 0;
+
+  static final List<Widget> _widgetOptions = <Widget>[
+    const NewsListPage(), // Tab 1: News Feed
+    const PracticeZonePage(), // Tab 2: Practice Zone
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: _widgetOptions.elementAt(_selectedIndex),
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        items: const <BottomNavigationBarItem>[
+          BottomNavigationBarItem(
+            icon: Icon(Icons.public),
+            label: 'Global News',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.quiz),
+            label: 'Practice Zone',
+          ),
+        ],
+        currentIndex: _selectedIndex,
+        selectedItemColor: Colors.pinkAccent,
+        unselectedItemColor: Colors.indigo.shade300,
+        backgroundColor: Colors.white,
+        onTap: _onItemTapped,
+        selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
+      ),
+    );
+  }
+}
+
+// =================================================================
+// 4. TAB 1: NEWS LIST PAGE (Enhanced with Search and Filters)
+// =================================================================
+
+class NewsListPage extends StatefulWidget {
+  const NewsListPage({super.key});
+
+  @override
+  State<NewsListPage> createState() => _NewsListPageState();
+}
+
+class _NewsListPageState extends State<NewsListPage> {
+  late Future<List<NewsArticle>> _articlesFuture;
+  String _searchQuery = '';
+  String _selectedCategory = 'All';
+
+  final NewsService _newsService = NewsService();
+
+  @override
+  void initState() {
+    super.initState();
+    _articlesFuture = _newsService.fetchTopHeadlines();
+  }
+
+  Future<void> _refreshArticles() async {
+    setState(() {
+      _articlesFuture = _newsService.fetchTopHeadlines();
+    });
+    // Await the completion of the future so the RefreshIndicator knows when it's done.
+    await _articlesFuture;
+  }
+
+  List<NewsArticle> _filterArticles(List<NewsArticle> articles) {
+    List<NewsArticle> filtered = articles;
+
+    // 1. Filter by Category
+    if (_selectedCategory != 'All') {
+      filtered = filtered
+          .where((article) => article.category == _selectedCategory)
+          .toList();
+    }
+
+    // 2. Filter by Search Query
+    if (_searchQuery.isNotEmpty) {
+      final query = _searchQuery.toLowerCase();
+      filtered = filtered.where((article) {
+        return article.title.toLowerCase().contains(query) ||
+            article.description.toLowerCase().contains(query) ||
+            article.source.toLowerCase().contains(query);
+      }).toList();
+    }
+
+    return filtered;
+  }
+
+  // --- UI Components ---
+
+  Widget _buildSearchBar() {
+    return Padding(
+      padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 10.0, bottom: 8.0),
+      child: TextField(
+        onChanged: (value) {
+          setState(() {
+            _searchQuery = value;
+          });
+        },
+        decoration: InputDecoration(
+          hintText: 'Search articles by title or content...',
+          prefixIcon: const Icon(Icons.search, color: Colors.indigo),
+          suffixIcon: _searchQuery.isNotEmpty
+              ? IconButton(
+                  icon: const Icon(Icons.clear, color: Colors.grey),
+                  onPressed: () {
+                    setState(() {
+                      _searchQuery = '';
+                      FocusScope.of(context).unfocus();
+                    });
+                  },
+                )
+              : null,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(25.0),
+            borderSide: BorderSide.none,
+          ),
+          filled: true,
+          fillColor: Colors.white,
+          contentPadding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 16.0),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(25.0),
+            borderSide: const BorderSide(color: Colors.indigo, width: 0.5),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(25.0),
+            borderSide: const BorderSide(color: Colors.pinkAccent, width: 2.0),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCategoryChips() {
+    return Container(
+      height: 50,
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: _newsService.availableCategories.map((category) {
+          final isSelected = _selectedCategory == category;
+          return Padding(
+            padding: const EdgeInsets.only(right: 8.0),
+            child: ActionChip(
+              label: Text(category),
+              labelStyle: TextStyle(
+                color: isSelected ? Colors.white : Colors.indigo[800],
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              ),
+              backgroundColor: isSelected ? Colors.pinkAccent : Colors.indigo[100],
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: isSelected ? BorderSide.none : BorderSide(color: Colors.indigo.shade200),
+              ),
+              onPressed: () {
+                setState(() {
+                  _selectedCategory = category;
+                });
+              },
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Global News Feed'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _refreshArticles,
+            tooltip: 'Refresh News',
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          _buildSearchBar(),
+          _buildCategoryChips(),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _refreshArticles,
+              color: Colors.pinkAccent,
+              child: FutureBuilder<List<NewsArticle>>(
+                future: _articlesFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator(color: Colors.indigo));
+                  }
+
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.error_outline, size: 48, color: Colors.redAccent),
+                            const SizedBox(height: 10),
+                            Text('Error loading news: ${snapshot.error}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+                            const SizedBox(height: 20),
+                            ElevatedButton.icon(
+                              onPressed: _refreshArticles,
+                              icon: const Icon(Icons.refresh),
+                              label: const Text('Try Again'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.indigo,
+                                foregroundColor: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+
+                  if (snapshot.hasData && snapshot.data!.isNotEmpty) {
+                    final articles = snapshot.data!;
+                    final filteredArticles = _filterArticles(articles);
+
+                    if (filteredArticles.isEmpty) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(20.0),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.filter_list_off, size: 60, color: Colors.grey),
+                              const SizedBox(height: 10),
+                              Text(
+                                'No articles found matching your criteria in "$_selectedCategory".',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: 18, color: Colors.grey[700]),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+
+                    return ListView.builder(
+                      padding: const EdgeInsets.all(8.0),
+                      itemCount: filteredArticles.length + 1,
+                      itemBuilder: (context, index) {
+                        if (index == 0) {
+                          // Hero banner appears at the top of the feed
+                          return const HeroBanner(
+                            title: 'Stay Connected with 24/7 Global Updates',
+                            subtitle: 'Your curated feed is ready. Use the filters above to dive deeper!',
+                            imageUrl: 'https://picsum.photos/id/405/1200/400',
+                          );
+                        }
+                        final article = filteredArticles[index - 1];
+                        return NewsCard(article: article);
+                      },
+                    );
+                  }
+
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(20.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.feed_outlined, size: 60, color: Colors.grey),
+                          SizedBox(height: 10),
+                          Text(
+                            'No news articles found at the moment.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 18, color: Colors.grey),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Widget for the Hero Banner
+class HeroBanner extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final String imageUrl;
+
+  const HeroBanner({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.imageUrl,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16.0, left: 8.0, right: 8.0),
+      height: 200,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            // ignore: deprecated_member_use
+            color: Colors.black.withOpacity(0.3),
+            spreadRadius: 2,
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+        // The image network can sometimes cause issues with BoxFit.cover
+        // The below Stack approach handles image loading better
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(15),
+              child: Image.network(
+                imageUrl,
+                fit: BoxFit.cover,
+                colorBlendMode: BlendMode.darken,
+                // ignore: deprecated_member_use
+                color: Colors.indigo.withOpacity(0.5), // Darker overlay
+                errorBuilder: (context, error, stackTrace) => Container(color: Colors.indigo.shade300, child: const Center(child: Icon(Icons.rss_feed, size: 60, color: Colors.white70))),
+              ),
+            ),
+          ),
+          // Additional dark overlay for consistent text legibility
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(15),
+              // ignore: deprecated_member_use
+              color: Colors.black.withOpacity(0.4), // Dark overlay
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    color: Colors.pinkAccent.shade100,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+// Widget to display a single news item
+class NewsCard extends StatelessWidget {
+  final NewsArticle article;
+
+  const NewsCard({super.key, required this.article});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 6,
+      margin: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 8.0),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      child: InkWell(
+        onTap: () {
+          // Simulate navigating to a detail page
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Navigating to full article: ${article.title}'),
+              backgroundColor: Colors.indigo,
+              duration: const Duration(seconds: 1),
+            ),
+          );
+        },
+        borderRadius: BorderRadius.circular(15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            // Image Section
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
+              child: Image.network(
+                article.imageUrl,
+                height: 200.0,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) return child;
+                  return Container(
+                    height: 200.0,
+                    color: Colors.indigo[100],
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        valueColor: const AlwaysStoppedAnimation<Color>(Colors.indigo),
+                        value: loadingProgress.expectedTotalBytes != null
+                            ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
+                            : null,
+                      ),
+                    ),
+                  );
+                },
+                errorBuilder: (context, error, stackTrace) => Container(
+                  height: 200.0,
+                  width: double.infinity,
+                  decoration: BoxDecoration(color: Colors.grey.shade300),
+                  child: Center(
+                    child: Icon(Icons.broken_image, size: 50, color: Colors.grey.shade600),
+                  ),
+                ),
+              ),
+            ),
+            // Text Section
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    article.title,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.indigo,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    article.description,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey[700],
+                    ),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _buildInfoPill(article.source, Colors.pinkAccent, Icons.source),
+                      _buildInfoPill(article.category, Colors.indigo, Icons.label),
+                    ],
+                  )
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Widget _buildInfoPill(String text, Color color, IconData icon) {
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 5.0),
+    decoration: BoxDecoration(
+      // ignore: deprecated_member_use
+      color: color.withOpacity(0.15),
+      borderRadius: BorderRadius.circular(20),
+      // ignore: deprecated_member_use
+      border: Border.all(color: color.withOpacity(0.4)),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: 5),
+        Text(
+          text,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: color,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+// =================================================================
+// 5. TAB 2: PRACTICE ZONE PAGE (New Implementation)
+// =================================================================
+
+class PracticeZonePage extends StatefulWidget {
+  const PracticeZonePage({super.key});
+
+  @override
+  State<PracticeZonePage> createState() => _PracticeZonePageState();
+}
+
+class _PracticeZonePageState extends State<PracticeZonePage> {
+  late Future<List<PracticeQuestion>> _questionsFuture;
+  final PracticeService _practiceService = PracticeService();
+  DifficultyFilter _selectedDifficulty = DifficultyFilter.all;
+
+  @override
+  void initState() {
+    super.initState();
+    _questionsFuture = _practiceService.fetchDefaultQuestions();
+  }
+
+  Future<void> _refreshQuestions() async {
+    setState(() {
+      _questionsFuture = _practiceService.fetchDefaultQuestions();
+    });
+    await _questionsFuture;
+  }
+
+  List<PracticeQuestion> _filterQuestions(List<PracticeQuestion> questions) {
+    final int? filterLevel = _practiceService.difficultyEnumToLevel(_selectedDifficulty);
+    if (filterLevel == null) {
+      return questions; // Show all
+    }
+    return questions.where((q) => q.difficulty == filterLevel).toList();
+  }
+
+  Widget _buildDifficultyFilter() {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Filter by Difficulty:',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: Colors.indigo,
+            ),
+          ),
+          const SizedBox(height: 10),
+          SegmentedButton<DifficultyFilter>(
+            selected: <DifficultyFilter>{_selectedDifficulty},
+            onSelectionChanged: (Set<DifficultyFilter> newSelection) {
+              setState(() {
+                _selectedDifficulty = newSelection.first;
+              });
+            },
+            style: SegmentedButton.styleFrom(
+              selectedBackgroundColor: Colors.pinkAccent,
+              selectedForegroundColor: Colors.white,
+              backgroundColor: Colors.indigo.shade50,
+            ),
+            segments: const <ButtonSegment<DifficultyFilter>>[
+              ButtonSegment<DifficultyFilter>(
+                value: DifficultyFilter.all,
+                label: Text('All'),
+                icon: Icon(Icons.filter_list),
+              ),
+              ButtonSegment<DifficultyFilter>(
+                value: DifficultyFilter.easy,
+                label: Text('Easy'),
+                icon: Icon(Icons.looks_one),
+              ),
+              ButtonSegment<DifficultyFilter>(
+                value: DifficultyFilter.medium,
+                label: Text('Medium'),
+                icon: Icon(Icons.looks_two),
+              ),
+              ButtonSegment<DifficultyFilter>(
+                value: DifficultyFilter.hard,
+                label: Text('Hard'),
+                icon: Icon(Icons.looks_3),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Practice Interview Zone'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _refreshQuestions,
+            tooltip: 'Refresh Questions',
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          _buildDifficultyFilter(),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _refreshQuestions,
+              color: Colors.pinkAccent,
+              child: FutureBuilder<List<PracticeQuestion>>(
+                future: _questionsFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator(color: Colors.pinkAccent));
+                  }
+
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: Text('Error loading questions: ${snapshot.error}'),
+                    );
+                  }
+
+                  if (snapshot.hasData) {
+                    final allQuestions = snapshot.data!;
+                    final filteredQuestions = _filterQuestions(allQuestions);
+
+                    if (filteredQuestions.isEmpty) {
+                      return const Center(
+                        child: Text(
+                          'No questions found for the selected difficulty.',
+                          style: TextStyle(fontSize: 18, color: Colors.grey),
+                        ),
+                      );
+                    }
+
+                    return ListView.builder(
+                      padding: const EdgeInsets.only(top: 8.0, bottom: 8.0, left: 16.0, right: 16.0),
+                      itemCount: filteredQuestions.length,
+                      itemBuilder: (context, index) {
+                        return PracticeQuestionCard(
+                          question: filteredQuestions[index],
+                          practiceService: _practiceService,
+                        );
+                      },
+                    );
+                  }
+
+                  return const Center(child: Text('Start practicing to excel in your interviews!'));
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Widget to display a single practice question
+class PracticeQuestionCard extends StatelessWidget {
+  final PracticeQuestion question;
+  final PracticeService practiceService;
+
+  const PracticeQuestionCard({
+    super.key,
+    required this.question,
+    required this.practiceService,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final difficultyColor = practiceService.getDifficultyColor(question.difficulty);
+    final difficultyText = practiceService.getDifficultyText(question.difficulty);
+
+    return Card(
+      elevation: 4,
+      margin: const EdgeInsets.only(bottom: 12.0),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: Colors.indigo.shade100, width: 1.5),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            // Topic and Difficulty Row
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.indigo.shade500,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    question.topic,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    // ignore: deprecated_member_use
+                    color: difficultyColor.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(6),
+                    // ignore: deprecated_member_use
+                    border: Border.all(color: difficultyColor.withOpacity(0.4)),
+                  ),
+                  child: Text(
+                    difficultyText,
+                    style: TextStyle(
+                      color: difficultyColor,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const Divider(height: 20, thickness: 1, color: Colors.black12),
+            // Question Text
+            Text(
+              'Q${question.id}: ${question.questionText}',
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.black87,
+              ),
+            ),
+            const SizedBox(height: 12),
+            // Action Button
+            Align(
+              alignment: Alignment.centerRight,
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  // Simulate showing an answer modal/page
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Viewing Solution for Q${question.id}: ${question.topic}'),
+                      backgroundColor: Colors.pinkAccent,
+                      duration: const Duration(seconds: 1),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.lightbulb_outline, size: 18),
+                label: const Text('View Solution'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.pinkAccent,
+                  side: const BorderSide(color: Colors.pinkAccent),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
